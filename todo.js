@@ -97,9 +97,20 @@ function rename(args) {
   console.log(`Đã đổi tên #${task.id}: ${task.title}`);
 }
 
+function deleteTask(args) {
+  const text = args[0] || '';
+  if (!/^\d+$/.test(text)) fail(`Số việc không hợp lệ: "${text}".`);
+  const data = load();
+  const index = data.tasks.findIndex(t => t.id === Number(text));
+  if (index === -1) fail(`Không có việc #${text}.`);
+  const [task] = data.tasks.splice(index, 1);
+  save(data);
+  console.log(`Đã xóa #${task.id}: ${task.title}`);
+}
+
 const [command, ...args] = process.argv.slice(2);
-const commands = { add, list, done, rename };
+const commands = { add, list, done, rename, delete: deleteTask };
 if (!commands[command]) {
-  fail('Cách dùng: node todo.js add "<tên việc>" [--due YYYY-MM-DD] | list | done <số> | rename <số> "<tên mới>"');
+  fail('Cách dùng: node todo.js add "<tên việc>" [--due YYYY-MM-DD] | list | done <số> | rename <số> "<tên mới>" | delete <số>');
 }
 commands[command](args);
