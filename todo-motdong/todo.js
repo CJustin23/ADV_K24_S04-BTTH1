@@ -19,11 +19,42 @@ function fail(message) {
   process.exit(1);
 }
 
+function isValidDate(text) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return false;
+  const [year, month, day] = text.split('-').map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return (
+    date.getUTCFullYear() === year &&
+    date.getUTCMonth() === month - 1 &&
+    date.getUTCDate() === day
+  );
+}
+
 function add(args) {
-  const title = args.join(' ').trim();
+  const titleParts = [];
+  let due = null;
+
+  for (let i = 0; i < args.length; i += 1) {
+    const arg = args[i];
+    if (arg === '--due') {
+      if (due !== null) fail('Chỉ được đặt một --due cho mỗi việc.');
+      if (i + 1 >= args.length) fail('Thiếu ngày hạn sau --due (định dạng YYYY-MM-DD).');
+      due = args[i + 1];
+      i += 1;
+    } else {
+      titleParts.push(arg);
+    }
+  }
+
+  const title = titleParts.join(' ').trim();
   if (title === '') fail('Tên việc không được rỗng.');
+  if (due !== null && !isValidDate(due)) {
+    fail(`Ngày hạn không hợp lệ: "${due}" (cần định dạng YYYY-MM-DD).`);
+  }
+
   const data = load();
   const task = { id: data.nextId, title, done: false };
+  if (due !== null) task.due = due;
   data.tasks.push(task);
   data.nextId += 1;
   save(data);
@@ -37,7 +68,8 @@ function list() {
     return;
   }
   for (const t of [...data.tasks].sort((a, b) => a.id - b.id)) {
-    console.log(`#${t.id} [${t.done ? 'x' : ' '}] ${t.title}`);
+    const dueText = t.due ? ` (hạn ${t.due})` : '';
+    console.log(`#${t.id} [${t.done ? 'x' : ' '}] ${t.title}${dueText}`);
   }
 }
 
@@ -68,6 +100,6 @@ function rename(args) {
 const [command, ...args] = process.argv.slice(2);
 const commands = { add, list, done, rename };
 if (!commands[command]) {
-  fail('Cách dùng: node todo.js add "<tên việc>" | list | done <số> | rename <số> "<tên mới>"');
+  fail('Cách dùng: node todo.js add "<tên việc>" [--due YYYY-MM-DD] | list | done <số> | rename <số> "<tên mới>"');
 }
 commands[command](args);
