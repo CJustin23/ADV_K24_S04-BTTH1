@@ -90,9 +90,22 @@ function rename(args) {
   console.log(`Đã đổi tên #${task.id}: ${task.title}`);
 }
 
+function deleteTask(args) {
+  if (args.length === 0) fail('Thiếu số việc cần xóa.');
+  if (args.length > 1) fail('Chỉ truyền một số việc cần xóa.');
+  const text = args[0];
+  if (!/^[1-9]\d*$/.test(text)) fail(`Số việc không hợp lệ: "${text}".`);
+  const data = load();
+  const index = data.tasks.findIndex(t => t.id === Number(text));
+  if (index === -1) fail(`Không có việc #${text}.`);
+  const [removed] = data.tasks.splice(index, 1);
+  save(data);
+  console.log(`Đã xóa #${removed.id}: ${removed.title}`);
+}
+
 const [command, ...args] = process.argv.slice(2);
-const commands = { add, list, done, rename };
-if (!commands[command]) {
-  fail('Cách dùng: node todo.js add "<tên việc>" | list | done <số> | rename <số> "<tên mới>"');
+const commands = { add, list, done, rename, delete: deleteTask };
+if (!Object.hasOwn(commands, command)) {
+  fail('Cách dùng: node todo.js add "<tên việc>" | list | done <số> | rename <số> "<tên mới>" | delete <số>');
 }
 commands[command](args);
