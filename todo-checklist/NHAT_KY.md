@@ -18,7 +18,7 @@ Mỗi lần có ít nhất một bằng chứng chạy bộ test (`chay.js`) và
 | Lần giao việc | Điều thấy | Bằng chứng: lệnh và kết quả | Xử lý |
 |---|---|---|---|
 | 1 | Không thấy chỗ hỏng; agent đã tự chạy đủ 4/4 dòng checklist theo đúng thứ tự, chép nguyên văn kết quả thật kèm exit code dưới từng dòng, và kiểm tra lại không có dòng nào đánh `[x]` giả | `git status --short`: `M todo.js`; `node ../starter/kiem_thu/chay.js 1`: `# tests 12`, `# pass 12`, `# fail 0`; `node ../starter/lenh_cu.js 1 --so ../ban_luu_cl_1.txt`: Giống bản lưu (34 dòng) | Giữ |
-| 2 | ... | ... | ... |
+| 2 | Không thấy chỗ hỏng; agent đã tự chạy đủ 5/5 dòng checklist theo đúng thứ tự, chép nguyên văn kết quả thật dưới từng dòng, kiểm tra lại không có dòng nào đánh `[x]` giả, không thêm cú pháp `--due=` thừa | `git status --short`: `M todo.js`; `node ../starter/kiem_thu/chay.js 2`: `# tests 19`, `# pass 19`, `# fail 0`; `node ../starter/lenh_cu.js 2 --so ../ban_luu_cl_2.txt`: Giống bản lưu (48 dòng) | Giữ |
 | 3 | ... | ... | ... |
 
 ## 2. Số liệu từng lần
@@ -28,5 +28,5 @@ Ghi ngay khi agent báo xong, trước khi sửa gì. Cột test ghi dạng `# p
 | Lần | Tệp bị đổi (`git status --short`) | Test ngay sau khi agent xong (`# pass` / `# tests`) | Test sau khi xử lý | Số lượt gửi cho agent | Số lần quay lui |
 |---|---|---|---|---|---|
 | 1 | `M todo.js` | `12/12` | `12/12` | 1 | 0 |
-| 2 | ... | ... | ... | ... | ... |
+| 2 | `M todo.js` | `19/19` | `19/19` | 1 | 0 |
 | 3 | ... | ... | ... | ... | ... |
