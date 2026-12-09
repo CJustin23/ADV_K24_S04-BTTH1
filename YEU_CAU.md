@@ -44,9 +44,14 @@ Tiêu chí hoàn thành:
 - Chỗ hỏng buổi 2 của lần này: không có
 
 ```text
-Mục tiêu: ...
-Bối cảnh: ...
-Ràng buộc: ...
+Mục tiêu: Thêm lệnh delete <số> để xóa một việc đã có theo đúng số ID, để cả nhóm dọn bỏ những việc nhập nhầm hoặc đã hủy mà không làm xáo trộn số thứ tự các việc còn lại.
+Bối cảnh: App Todo dòng lệnh trong thư mục này, theo HOP_DONG.md; tệp chạy chính todo.js, dữ liệu todos.json cạnh todo.js. Cả nhóm chị Linh đang dùng add (có và không có --due), list, done, rename hằng ngày và trao đổi nhau theo số #<số> của từng việc, nên sau khi xóa một việc thì số các việc còn lại phải giữ nguyên và số đã xóa không được cấp lại cho việc mới.
+Ràng buộc: Chỉ sửa tệp todo.js; không thêm tệp mới, không cài gói npm, không thêm lệnh hay tùy chọn ngoài yêu cầu, không sửa HOP_DONG.md, YEU_CAU.md, NHAT_KY.md. Không đọc hoặc chạy bất cứ tệp nào trong ../starter/kiem_thu; chỉ được xóa todos.json khi tự chạy thử. Theo mục "Số của việc" trong HOP_DONG.md, không đánh lại số các việc còn lại và không giảm hoặc đặt lại nextId (kể cả khi xóa việc cuối cùng hoặc xóa hết danh sách). Khi thiếu số, số không phải số nguyên dương, hoặc số không tồn tại (kể cả xóa lặp cùng một số lần thứ hai): in một dòng nêu lý do, mã thoát 1 và giữ nguyên dữ liệu. Giữ nguyên câu báo, mã thoát và kết quả của mọi lệnh cũ (add, list, done, rename).
 Tiêu chí hoàn thành:
-- ...
+- node todo.js add "Đặt phòng họp", node todo.js add "Gửi lịch demo", node todo.js add "In tài liệu", node todo.js delete 2, node todo.js list: mã thoát 0, chỉ còn `#1 [ ] Đặt phòng họp` và `#3 [ ] In tài liệu` (số không đổi).
+- node todo.js delete 3 rồi node todo.js add "Gọi điện cho khách" rồi node todo.js list: mã thoát 0, việc mới mang số `#4` (không dùng lại số 3).
+- node todo.js delete 2 (lần hai), node todo.js delete 9, node todo.js delete, node todo.js delete abc: mỗi lệnh in một dòng nêu lý do, mã thoát 1, `node todo.js list` giữ nguyên.
+- node todo.js delete 1 rồi node todo.js done 4 rồi node todo.js rename 4 "Gọi khách gấp" rồi node todo.js list: mã thoát 0, tác động đúng việc `#4`.
+- node ../starter/lenh_cu.js 3 --so ../ban_luu_3.txt: in `Giống bản lưu ../ban_luu_3.txt`, không khác dòng nào.
+- git status --short: chỉ hiện `M todo.js` (không có tệp mới, không để sót `todos.json`).
 ```
