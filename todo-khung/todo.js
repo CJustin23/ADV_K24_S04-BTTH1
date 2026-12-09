@@ -52,9 +52,22 @@ function done(args) {
   console.log(`Đã xong #${task.id}: ${task.title}`);
 }
 
+function rename(args) {
+  const text = args[0] || '';
+  if (!/^[1-9]\d*$/.test(text)) fail(`Số việc không hợp lệ: "${text}".`);
+  const title = args.slice(1).join(' ').trim();
+  if (title === '') fail('Tên việc không được rỗng.');
+  const data = load();
+  const task = data.tasks.find(t => t.id === Number(text));
+  if (!task) fail(`Không có việc #${text}.`);
+  task.title = title;
+  save(data);
+  console.log(`Đã đổi tên #${task.id}: ${task.title}`);
+}
+
 const [command, ...args] = process.argv.slice(2);
-const commands = { add, list, done };
+const commands = { add, list, done, rename };
 if (!commands[command]) {
-  fail('Cách dùng: node todo.js add "<tên việc>" | list | done <số>');
+  fail('Cách dùng: node todo.js add "<tên việc>" | list | done <số> | rename <số> "<tên mới>"');
 }
 commands[command](args);
