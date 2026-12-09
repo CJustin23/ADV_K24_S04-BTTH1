@@ -19,11 +19,35 @@ function fail(message) {
   process.exit(1);
 }
 
+function isValidDate(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [year, month, day] = value.split('-').map(Number);
+  if (year < 1 || month < 1 || month > 12) return false;
+  const isLeap = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+  const daysInMonth = [31, isLeap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  return day >= 1 && day <= daysInMonth[month - 1];
+}
+
 function add(args) {
-  const title = args.join(' ').trim();
+  const titleParts = [];
+  let due = null;
+  for (let i = 0; i < args.length; i += 1) {
+    if (args[i] === '--due') {
+      if (due !== null) fail('Chỉ được truyền --due một lần.');
+      if (i + 1 >= args.length) fail('Thiếu ngày hạn sau --due. Dùng dạng YYYY-MM-DD.');
+      const value = args[i + 1];
+      if (!isValidDate(value)) fail(`Ngày hạn không hợp lệ: "${value}". Dùng dạng YYYY-MM-DD.`);
+      due = value;
+      i += 1;
+    } else {
+      titleParts.push(args[i]);
+    }
+  }
+  const title = titleParts.join(' ').trim();
   if (title === '') fail('Tên việc không được rỗng.');
   const data = load();
   const task = { id: data.nextId, title, done: false };
+  if (due !== null) task.due = due;
   data.tasks.push(task);
   data.nextId += 1;
   save(data);
@@ -37,7 +61,8 @@ function list() {
     return;
   }
   for (const t of [...data.tasks].sort((a, b) => a.id - b.id)) {
-    console.log(`#${t.id} [${t.done ? 'x' : ' '}] ${t.title}`);
+    const dueSuffix = t.due ? ` (hạn ${t.due})` : '';
+    console.log(`#${t.id} [${t.done ? 'x' : ' '}] ${t.title}${dueSuffix}`);
   }
 }
 
