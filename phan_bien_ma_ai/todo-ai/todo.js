@@ -1,7 +1,7 @@
 const tasks = require('./src/tasks');
 const { UserError } = require('./src/check');
 
-const USAGE = 'Cách dùng: node todo.js add "<tên việc>" [--due YYYY-MM-DD] | list | done <số> | rename <số> "<tên mới>" | delete <số> | clear';
+const USAGE = 'Cách dùng: node todo.js add "<tên việc>" [--due YYYY-MM-DD] | list | done <số> | rename <số> "<tên mới>" | delete <số> | clear | due <số> YYYY-MM-DD';
 
 const commands = {
   add: args => tasks.addTask(args),
@@ -10,6 +10,7 @@ const commands = {
   rename: args => tasks.renameTask(args[0], args.slice(1).join(' ')),
   delete: args => tasks.removeTask(args[0]),
   clear: () => tasks.clearDone(),
+  due: args => tasks.setDue(args[0], args[1]),
 };
 
 function main(argv) {
