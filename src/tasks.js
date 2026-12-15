@@ -8,6 +8,18 @@ function findTask(data, id) {
   return task;
 }
 
+// Đọc ngày hạn dạng YYYY-MM-DD, dùng chung cho add --due và lệnh due.
+function readDue(text) {
+  if (text === undefined) throw new UserError('Thiếu ngày hạn (dạng YYYY-MM-DD).');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) throw new UserError(`Ngày hạn không hợp lệ: "${text}".`);
+  return text;
+}
+
+function formatDueVN(due) {
+  const [y, m, d] = due.split('-');
+  return `${d}/${m}/${y}`;
+}
+
 function addTask(args) {
   const words = [...args];
   let due = null;
@@ -15,7 +27,7 @@ function addTask(args) {
   if (at !== -1) {
     due = words[at + 1];
     if (due === undefined) throw new UserError('Thiếu ngày sau --due (dạng YYYY-MM-DD).');
-    if (!isRealDate(due)) throw new UserError(`Ngày hạn không hợp lệ: "${due}".`);
+    due = readDue(due);
     words.splice(at, 2);
   }
   const title = cleanTitle(words.join(' '));
@@ -29,6 +41,7 @@ function addTask(args) {
 
 function listTasks() {
   const data = store.load();
+  console.log(`[debug] listTasks: ${data.tasks.length} việc`);
   if (data.tasks.length === 0) return 'Chưa có việc nào.';
   return [...data.tasks].sort((a, b) => a.id - b.id).map(formatLine).join('\n');
 }
@@ -67,4 +80,13 @@ function clearDone() {
   return `Đã xóa ${removed} việc đã xong`;
 }
 
-module.exports = { addTask, listTasks, markDone, renameTask, removeTask, clearDone };
+function setDue(idText, dateText) {
+  const data = store.load();
+  const task = findTask(data, parseId(idText));
+  const oldDue = task.due;
+  task.due = readDue(dateText);
+  store.save(data);
+  return `Đã đặt hạn #${task.id}: ${task.due}`;
+}
+
+module.exports = { addTask, listTasks, markDone, renameTask, removeTask, clearDone, setDue };
